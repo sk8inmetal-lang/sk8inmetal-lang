@@ -82,7 +82,7 @@ flowchart LR
 
   subgraph SRV["The connector, inside the server"]
     GATE["Token check, person check,<br/>rate limits"]
-    TOOLS["38 tools<br/>policy check on every call"]
+    TOOLS["49 tools<br/>policy check on every call"]
     IDX["Cached index<br/>No AI bids left out"]
     WRK["File reading<br/>worker thread"]
   end
@@ -115,7 +115,7 @@ flowchart LR
 
 **The cached index.** Each server instance keeps a copy of bids, leads, vendors and past performance in memory. It starts from a saved snapshot. After that, for the large collections, it reads only what changed. A search costs almost no database reads. The connector's own writes go into the copy at once, so it can read what it just wrote. Opening one bid reads that bid itself first, so a bid that was just marked "No AI" is refused at once.
 
-**Tools.** 17 look-up tools and 21 change tools. A few examples: `search_bids`, `get_bid_more`, `tracker_help`, `get_bid_file_text`, `needs_attention`, `set_bid_amounts`, `add_change_order`, `add_vendor_outreach`, `set_bid_result`. Lists return short summaries. Contact details come only from single-record tools.
+**Tools.** 20 look-up tools and 29 change tools. A few examples: `search_bids`, `get_bid_more`, `tracker_help`, `get_bid_file_text`, `bid_stats`, `market_lookup`, `needs_attention`, `set_bid_amounts`, `add_change_order`, `add_vendor_outreach`, `set_bid_result`. Lists return short summaries. Contact details come only from single-record tools.
 
 **Life of an AI edit:**
 

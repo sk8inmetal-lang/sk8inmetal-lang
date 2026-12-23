@@ -4,7 +4,7 @@ A bid management web app for a small government contractor. I built it and I run
 
 **This is a case study. It holds no source code.** The code is private because it runs a real business with real data.
 
-Numbers on this page are as of December 2026, app version 2.60.0.
+Numbers on this page are as of December 2026, app version 2.61.0.
 
 ## At a glance
 
@@ -13,9 +13,9 @@ Numbers on this page are as of December 2026, app version 2.60.0.
 | What | A web app that tracks government bids from first notice to final payment |
 | Who uses it | A small team: the people who find, price and submit bids, a sales rep who works leads, and admins |
 | Status | Live in production, in daily use |
-| Releases | 73 releases with user-facing notes, June to December 2026 |
-| Tests | 2,693 automated tests in 121 test files, plus 70 database security rule checks |
-| AI | A connector with 38 tools. Each teammate's own Claude can look things up and make changes, as that person |
+| Releases | 74 releases with user-facing notes, June to December 2026 |
+| Tests | 3,668 automated tests in 168 test files, plus 74 database security rule checks |
+| AI | A connector with 49 tools. Each teammate's own Claude can look things up and make changes, as that person |
 | Stack | React 19, TypeScript, Vite, Tailwind CSS, Express, Firebase (Auth, Firestore, Storage), Cloud Run |
 
 More detail on how the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -65,7 +65,7 @@ A bid moves along a set path: Available, In Progress, Quoted, Submitted, then Wo
 
 **The problem.** The team wanted to ask an AI about bids and have it make updates for them. The data is real. An AI can misread a request, repeat itself, or be tricked by text hidden inside a document.
 
-**What I built.** An MCP server inside the app. MCP (Model Context Protocol) is the standard way AI assistants talk to other apps. Each teammate connects their own Claude once and signs in with their company Microsoft account. The connector has 38 tools: 17 look things up and 21 make changes.
+**What I built.** An MCP server inside the app. MCP (Model Context Protocol) is the standard way AI assistants talk to other apps. Each teammate connects their own Claude once and signs in with their company Microsoft account. The connector has 49 tools: 20 look things up and 29 make changes.
 
 How it stays safe:
 
@@ -74,7 +74,7 @@ How it stays safe:
 - **Money has tighter rules.** Through the AI, only the people on a bid, or an admin on any bid, can change its price and cost, and never while the bid is Won, Lost or No Bid. A price or cost change that only admin rights allowed is marked as an admin's, in the answer and in the bid's history. It always shows in Needs Attention, with an Undo. Marking a bid Submitted, Won or Lost is for the same people: the AI shows the amounts first and saves after a yes. The AI can never approve or decline a change order, or delete anything.
 - **Any bid can be hidden from AI.** Turn on the "No AI" switch for a sensitive bid and the AI stops seeing it: the bid, its files, its quotes and any past performance record made from it. Opening it directly is refused at once. Searches and lists drop it within about a minute.
 - **Outside text is treated as data.** Solicitations, emails and vendor files can hold planted instructions. The connector labels that text as untrusted, shows each link in it only as the site's name, and never returns file download links.
-- **It says what it cannot do.** When there is no tool for a request, the AI has to say so. A help tool then gives it the screen, the button and who may press it, from a list of 193 tasks that a test checks against the app's own code. It may not quietly save a note instead, which is what it once did.
+- **It says what it cannot do.** When there is no tool for a request, the AI has to say so. A help tool then gives it the screen, the button and who may press it, from a list of 198 tasks that a test checks against the app's own code. It may not quietly save a note instead, which is what it once did.
 - **Everything is on the record.** Each change is saved with the person's name and "via Claude". Every call is logged. For a change, the audit row is written in the same database transaction as the change itself. It holds ids, field names and a few numbers and flags, never the text.
 - **There are limits.** 60 requests a minute and 200 a day for each person, plus a daily budget for the whole connector. If the budget runs out, the AI pauses until the next day. The app itself keeps working.
 - **Sign-in runs out.** Every 30 days the person signs in again. AI access can be switched off for any one person. Only approved AI apps can connect.
@@ -87,8 +87,8 @@ How it stays safe:
 **What I built.**
 
 - Each AI edit to a bid's details, status, people, dollar amounts, result, Go/No-Go memo or compliance checklist leaves a notice on the bid. The bid's other people see it in Needs Attention with what changed, an **Undo** button and a **Got it** button, for 7 days.
-- The notice stores the old and the new values. Undo puts the old ones back.
-- Notes, follow-ups, supplier outreach and change orders made through the AI have no Undo. A wrong note or outreach entry is fixed in the app. A wrong pending change order can be fixed or taken back, and the bid's history keeps its old wording.
+- The notice stores the old and the new values. Undo puts the old ones back. A person can also just tell the AI to take its change back.
+- Notes, follow-ups, supplier outreach, change orders and edits to sales leads and vendors made through the AI have no Undo. For a lead or a vendor, the AI tells the old and the new value. A wrong note or outreach entry is fixed in the app. A wrong pending change order can be fixed or taken back, and the bid's history keeps its old wording.
 - Each of these edits must carry the bid's last-updated time, as the AI last read it. If the bid changed since then, nothing is saved and the AI reads it again first.
 - If the AI sends the same change twice within 10 minutes, for example after a network hiccup, it is saved once.
 - If a bid already has many AI changes that nobody has looked at, the AI cannot add more until someone reviews them.
@@ -163,11 +163,11 @@ How it stays safe:
 
 ### 8. Tests that match how the app can fail
 
-- 2,693 tests in 121 files.
+- 3,668 tests in 168 files.
 - Business rules live in pure modules with no screen code and no database: pricing, cash status, change orders, AI edits, the attention list, dates. That makes them cheap to test well.
 - The connector's database writes run against an in-memory stand-in, so each rule is tested without a real database.
 - Date code is tested under several time zones. The server runs in UTC and the team does not, and a due time has to stay right in the bid's own time zone, daylight saving included.
-- 70 security rule checks confirm that outsiders are denied, team members are allowed, and tampering is blocked.
+- 74 security rule checks confirm that outsiders are denied, team members are allowed, and tampering is blocked.
 
 ## How it was built
 
