@@ -4,7 +4,7 @@ A bid management web app for a small government contractor. I built it and I run
 
 **This is a case study. It holds no source code.** The code is private because it runs a real business with real data.
 
-Numbers on this page are as of December 2026, app version 2.61.0.
+Numbers on this page are as of December 2026, app version 2.61.1.
 
 ## At a glance
 
@@ -13,8 +13,8 @@ Numbers on this page are as of December 2026, app version 2.61.0.
 | What | A web app that tracks government bids from first notice to final payment |
 | Who uses it | A small team: the people who find, price and submit bids, a sales rep who works leads, and admins |
 | Status | Live in production, in daily use |
-| Releases | 74 releases with user-facing notes, June to December 2026 |
-| Tests | 3,668 automated tests in 168 test files, plus 74 database security rule checks |
+| Releases | 75 releases with user-facing notes, June to December 2026 |
+| Tests | 3,749 automated tests in 171 test files, plus 74 database security rule checks |
 | AI | A connector with 49 tools. Each teammate's own Claude can look things up and make changes, as that person |
 | Stack | React 19, TypeScript, Vite, Tailwind CSS, Express, Firebase (Auth, Firestore, Storage), Cloud Run |
 
@@ -163,7 +163,7 @@ How it stays safe:
 
 ### 8. Tests that match how the app can fail
 
-- 3,668 tests in 168 files.
+- 3,749 tests in 171 files.
 - Business rules live in pure modules with no screen code and no database: pricing, cash status, change orders, AI edits, the attention list, dates. That makes them cheap to test well.
 - The connector's database writes run against an in-memory stand-in, so each rule is tested without a real database.
 - Date code is tested under several time zones. The server runs in UTC and the team does not, and a due time has to stay right in the bid's own time zone, daylight saving included.
