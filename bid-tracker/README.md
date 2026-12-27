@@ -4,7 +4,7 @@ A bid management web app for a small government contractor. I built it and I run
 
 **This is a case study. It holds no source code.** The code is private because it runs a real business with real data.
 
-Numbers on this page are as of December 2026, app version 2.61.1.
+Numbers on this page are as of December 2026, app version 2.62.0.
 
 ## At a glance
 
@@ -13,9 +13,9 @@ Numbers on this page are as of December 2026, app version 2.61.1.
 | What | A web app that tracks government bids from first notice to final payment |
 | Who uses it | A small team: the people who find, price and submit bids, a sales rep who works leads, and admins |
 | Status | Live in production, in daily use |
-| Releases | 75 releases with user-facing notes, June to December 2026 |
-| Tests | 3,749 automated tests in 171 test files, plus 74 database security rule checks |
-| AI | A connector with 49 tools. Each teammate's own Claude can look things up and make changes, as that person |
+| Releases | 76 releases with user-facing notes, June to December 2026 |
+| Tests | 5,045 automated tests in 230 test files, plus 103 database security rule checks |
+| AI | A connector with 57 tools. Each teammate's own Claude can look things up, make changes and prepare documents, as that person |
 | Stack | React 19, TypeScript, Vite, Tailwind CSS, Express, Firebase (Auth, Firestore, Storage), Cloud Run |
 
 More detail on how the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -28,7 +28,7 @@ A bid moves along a set path: Available, In Progress, Quoted, Submitted, then Wo
 - A dashboard of every bid with its status, due date and the people on it. It opens on your own bids.
 - A workspace for each bid: details, buyer contact, files, notes, follow-ups and history.
 - Needs Attention: one list of deadlines, due follow-ups, amendments, awards and won bids waiting on money.
-- Combine two duplicate bids into one. Deleted and combined bids go to Trash, with Undo.
+- Combine two duplicate bids into one. The app shows both side by side first, and says afterwards what stayed behind. A deleted bid stays in Trash for 30 days, with Undo. One that was combined into another stays there.
 
 **Finding bids**
 - Find Bids: a daily feed of open federal opportunities from SAM.gov. It is pulled every morning, so there is no waiting. Filtering runs in the browser and is instant.
@@ -37,7 +37,7 @@ A bid moves along a set path: Available, In Progress, Quoted, Submitted, then Wo
 
 **Quotes and pricing**
 - One quote builder with a template dropdown.
-- A quote tracker for supplier quotes.
+- A quote tracker for supplier quotes, and links where a supplier can open a bid's files. A link ends after 30 days and can be switched off.
 - Pricing Radar: how your price compares with real award amounts for similar work.
 - A Market tab: the median price and typical range for each industry or product code, recent winners, and contracts that end soon. It is built from public award records on SAM.gov and USASpending.gov.
 
@@ -65,16 +65,17 @@ A bid moves along a set path: Available, In Progress, Quoted, Submitted, then Wo
 
 **The problem.** The team wanted to ask an AI about bids and have it make updates for them. The data is real. An AI can misread a request, repeat itself, or be tricked by text hidden inside a document.
 
-**What I built.** An MCP server inside the app. MCP (Model Context Protocol) is the standard way AI assistants talk to other apps. Each teammate connects their own Claude once and signs in with their company Microsoft account. The connector has 49 tools: 20 look things up and 29 make changes.
+**What I built.** An MCP server inside the app. MCP (Model Context Protocol) is the standard way AI assistants talk to other apps. Each teammate connects their own Claude once and signs in with their company Microsoft account. The connector has 57 tools: 20 look things up and 37 make changes.
 
 How it stays safe:
 
 - **It works as you.** The AI sees and changes only what that person can see in the app. The server checks this on every call. Each tool belongs to a section of the app, and a person only gets the tools for their sections.
 - **It fails closed.** No profile, a switched-off account or an unknown tool all mean no.
-- **Money has tighter rules.** Through the AI, only the people on a bid, or an admin on any bid, can change its price and cost, and never while the bid is Won, Lost or No Bid. A price or cost change that only admin rights allowed is marked as an admin's, in the answer and in the bid's history. It always shows in Needs Attention, with an Undo. Marking a bid Submitted, Won or Lost is for the same people: the AI shows the amounts first and saves after a yes. The AI can never approve or decline a change order, or delete anything.
+- **Money has tighter rules.** Through the AI, only the people on a bid, or an admin on any bid, can change its price and cost, and never while the bid is Won, Lost or No Bid. A price or cost change that only admin rights allowed is marked as an admin's, in the answer and in the bid's history. It always shows in Needs Attention, with an Undo. Marking a bid Submitted, Won or Lost is for the same people: the AI shows the amounts first and saves after a yes. A change order that the AI fills in as approved or declined counts only once a person presses Confirm. The AI can never delete anything for good.
+- **A yes is good for one thing.** Before it saves our own quote, an invoice or a payment, opens a file to suppliers, or combines or trashes a bid, the AI shows exactly what would happen. The answer carries a code for that very change. If anything it showed has changed by the time the person says yes, the code no longer works and it has to ask again.
 - **Any bid can be hidden from AI.** Turn on the "No AI" switch for a sensitive bid and the AI stops seeing it: the bid, its files, its quotes and any past performance record made from it. Opening it directly is refused at once. Searches and lists drop it within about a minute.
-- **Outside text is treated as data.** Solicitations, emails and vendor files can hold planted instructions. The connector labels that text as untrusted, shows each link in it only as the site's name, and never returns file download links.
-- **It says what it cannot do.** When there is no tool for a request, the AI has to say so. A help tool then gives it the screen, the button and who may press it, from a list of 198 tasks that a test checks against the app's own code. It may not quietly save a note instead, which is what it once did.
+- **Outside text is treated as data.** Solicitations, emails and vendor files can hold planted instructions. The connector labels that text as untrusted, shows each link in it only as the site's name, and never returns a file's storage address.
+- **It says what it cannot do.** When there is no tool for a request, the AI has to say so. A help tool then gives it the screen, the button and who may press it, from a list of 199 tasks that a test checks against the app's own code. It may not quietly save a note instead, which is what it once did.
 - **Everything is on the record.** Each change is saved with the person's name and "via Claude". Every call is logged. For a change, the audit row is written in the same database transaction as the change itself. It holds ids, field names and a few numbers and flags, never the text.
 - **There are limits.** 60 requests a minute and 200 a day for each person, plus a daily budget for the whole connector. If the budget runs out, the AI pauses until the next day. The app itself keeps working.
 - **Sign-in runs out.** Every 30 days the person signs in again. AI access can be switched off for any one person. Only approved AI apps can connect.
@@ -86,7 +87,7 @@ How it stays safe:
 
 **What I built.**
 
-- Each AI edit to a bid's details, status, people, dollar amounts, result, Go/No-Go memo or compliance checklist leaves a notice on the bid. The bid's other people see it in Needs Attention with what changed, an **Undo** button and a **Got it** button, for 7 days.
+- Each AI edit to a bid's details, status, people, dollar amounts, result, own quote, invoices, supplier payments, Go/No-Go memo or compliance checklist leaves a notice on the bid. The bid's other people see it in Needs Attention with what changed, an **Undo** button and a **Got it** button, for 7 days.
 - The notice stores the old and the new values. Undo puts the old ones back. A person can also just tell the AI to take its change back.
 - Notes, follow-ups, supplier outreach, change orders and edits to sales leads and vendors made through the AI have no Undo. For a lead or a vendor, the AI tells the old and the new value. A wrong note or outreach entry is fixed in the app. A wrong pending change order can be fixed or taken back, and the bid's history keeps its old wording.
 - Each of these edits must carry the bid's last-updated time, as the AI last read it. If the bid changed since then, nothing is saved and the AI reads it again first.
@@ -119,7 +120,7 @@ How it stays safe:
 - Each action saves in one transaction, together with its line in the activity log. A retry after a network hiccup is recognized and saved once. A change made from a stale copy is refused.
 - An approved change order is never deleted in one step. An admin has to move it back to Pending first.
 - If approved money changes on a bid that was already archived, the bid reopens on its own.
-- **Through the AI the rules are narrower.** Only the people on a bid, or an admin on any bid, can add one, and only as Pending. A person can have the AI fix or take back a pending one they added, on a bid they are on. An admin can do that to any pending one. Approving, declining and attaching the signed copy stay with people, in the app.
+- **Through the AI the rules are narrower.** Only the people on a bid, or an admin on any bid, can add one, and only as Pending. A person can have the AI fix or take back a pending one they added, on a bid they are on. An admin can do that to any pending one. It can prepare an approval or a decline. A person has to confirm that in the app, and the notes say who prepared it, who confirmed it and when.
 - A change order that is taken back stays on the list as Withdrawn. It never counts and keeps its number. It is stored so that a browser tab still running an older version reads it as declined, never as pending money.
 - A fix through the AI must carry the change order's own version, so a fix made from an old copy is refused. The AI gets the whole text of each change order. Links in it show only as the site's name, and a fix that would save that shortened text over the real one is refused. So a one-word fix never loses the rest.
 - An add sent twice through the AI, for example after a lost connection, is saved once, even if somebody changed the first one in between.
@@ -163,11 +164,11 @@ How it stays safe:
 
 ### 8. Tests that match how the app can fail
 
-- 3,749 tests in 171 files.
+- 5,045 tests in 230 files.
 - Business rules live in pure modules with no screen code and no database: pricing, cash status, change orders, AI edits, the attention list, dates. That makes them cheap to test well.
 - The connector's database writes run against an in-memory stand-in, so each rule is tested without a real database.
 - Date code is tested under several time zones. The server runs in UTC and the team does not, and a due time has to stay right in the bid's own time zone, daylight saving included.
-- 74 security rule checks confirm that outsiders are denied, team members are allowed, and tampering is blocked.
+- 103 security rule checks confirm that outsiders are denied, team members are allowed, and tampering is blocked.
 
 ## How it was built
 

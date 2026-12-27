@@ -82,9 +82,9 @@ flowchart LR
 
   subgraph SRV["The connector, inside the server"]
     GATE["Token check, person check,<br/>rate limits"]
-    TOOLS["49 tools<br/>policy check on every call"]
+    TOOLS["57 tools<br/>policy check on every call"]
     IDX["Cached index<br/>No AI bids left out"]
-    WRK["File reading<br/>worker thread"]
+    WRK["File reading and PDFs<br/>worker threads"]
   end
 
   DB[("Firestore")]
@@ -115,7 +115,7 @@ flowchart LR
 
 **The cached index.** Each server instance keeps a copy of bids, leads, vendors and past performance in memory. It starts from a saved snapshot. After that, for the large collections, it reads only what changed. A search costs almost no database reads. The connector's own writes go into the copy at once, so it can read what it just wrote. Opening one bid reads that bid itself first, so a bid that was just marked "No AI" is refused at once.
 
-**Tools.** 20 look-up tools and 29 change tools. A few examples: `search_bids`, `get_bid_more`, `tracker_help`, `get_bid_file_text`, `bid_stats`, `market_lookup`, `needs_attention`, `set_bid_amounts`, `add_change_order`, `add_vendor_outreach`, `set_bid_result`. Lists return short summaries. Contact details come only from single-record tools.
+**Tools.** 20 look-up tools and 37 change tools. A few examples: `search_bids`, `get_bid_more`, `tracker_help`, `get_bid_file_text`, `bid_stats`, `market_lookup`, `needs_attention`, `set_bid_amounts`, `add_change_order`, `add_vendor_outreach`, `set_bid_result`, `save_our_quote`, `save_invoice_or_payment`, `make_bid_pdf`. Lists return short summaries. Contact details come only from single-record tools.
 
 **Life of an AI edit:**
 
@@ -140,7 +140,7 @@ sequenceDiagram
   Note over T,D: The bid's other people see the change in Needs Attention for 7 days, with Undo.
 ```
 
-**Reading files.** When the AI asks for the text of a PDF, spreadsheet or Word file, the server checks the file's size first, downloads it, and hands the bytes to a worker thread. The worker has hard limits on time and memory. Only one file is read at a time.
+**Reading files.** When the AI asks for the text of a PDF, spreadsheet or Word file, the server checks the file's size first, downloads it, and hands the bytes to a worker thread. The worker has hard limits on time and memory. Only one file is read at a time. A second worker makes and joins PDFs, in the same single place and under the same limits.
 
 ### 5. Scheduled jobs
 
@@ -150,12 +150,13 @@ Cloud Scheduler calls protected endpoints on the server. Most jobs have a dry-ru
 - **Checks on tracked bids.** In the same run: amendments, possible reposts under a new number, and posted awards.
 - **Award history.** Collect public award records from SAM.gov and USASpending.gov for the Market tab and Pricing Radar.
 - **Inbox scan.** Read emailed bid invitations with fixed rules and add them to the Find Bids feed.
+- **Clean-up.** On weekdays, bids that have been in Trash for 30 days are deleted with their files, and supplier links whose last day is over are closed. Only the server deletes for good. No open browser tab does.
 - **Alerts.** A morning summary to the team chat, alert emails, and reminders for alerts nobody has marked reviewed.
 
 ### 6. Build and release
 
 1. The image build installs dependencies, builds the front end with Vite and bundles the server with esbuild.
-2. The build then checks that both server bundles parse, and runs a smoke test of the file reader. If any step fails, the build fails.
+2. The build then checks that all three server bundles parse, and runs a smoke test of the file reader and the PDF maker. If any step fails, the build fails.
 3. The new revision is deployed with no traffic, behind a stable preview address.
 4. After the checks pass and I give the OK, traffic moves to the new revision.
 5. Rollback is moving traffic back to the last good revision.
