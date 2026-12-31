@@ -4,7 +4,7 @@ A bid management web app for a small government contractor. I built it and I run
 
 **This is a case study. It holds no source code.** The code is private because it runs a real business with real data.
 
-Numbers on this page are as of December 2026, app version 2.64.0.
+Numbers on this page are as of December 2026, app version 2.64.1.
 
 ## At a glance
 
@@ -13,8 +13,8 @@ Numbers on this page are as of December 2026, app version 2.64.0.
 | What | A web app that tracks government bids from first notice to final payment |
 | Who uses it | A small team: the people who find, price and submit bids, a sales rep who works leads, and admins |
 | Status | Live in production, in daily use |
-| Releases | 78 releases with user-facing notes, June to December 2026 |
-| Tests | 5,148 automated tests in 237 test files, plus 119 database security rule checks |
+| Releases | 79 releases with user-facing notes, June to December 2026 |
+| Tests | 5,164 automated tests in 238 test files, plus 119 database security rule checks |
 | AI | A connector with 57 tools. Each teammate's own Claude can look things up, make changes and prepare documents, as that person |
 | Stack | React 19, TypeScript, Vite, Tailwind CSS, Express, Firebase (Auth, Firestore, Storage), Cloud Run |
 
@@ -58,7 +58,7 @@ A bid moves along a set path: Available, In Progress, Quoted, Submitted, then Wo
 
 **Team**
 - Who is online and what they are working on, direct messages, and a team activity scoreboard.
-- A shared team checklist. Type @ and a name to tag a teammate: they get a pop-up and a count on the menu button until somebody marks the task done.
+- A shared team checklist. Type @ and a name to tag a teammate: they get a ping in the team's Discord, a pop-up in the app, and a count on the menu button until somebody marks the task done.
 - Per-person access to sections, an admin role, a command palette, dark mode, and a "What's New" note after every release.
 
 ## Hard problems, and how I solved them
@@ -166,7 +166,7 @@ How it stays safe:
 
 ### 8. Tests that match how the app can fail
 
-- 5,148 tests in 237 files.
+- 5,164 tests in 238 files.
 - Business rules live in pure modules with no screen code and no database: pricing, cash status, change orders, AI edits, the attention list, dates. That makes them cheap to test well.
 - The connector's database writes run against an in-memory stand-in, so each rule is tested without a real database.
 - Date code is tested under several time zones. The server runs in UTC and the team does not, and a due time has to stay right in the bid's own time zone, daylight saving included.
