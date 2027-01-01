@@ -4,7 +4,7 @@ A bid management web app for a small government contractor. I built it and I run
 
 **This is a case study. It holds no source code.** The code is private because it runs a real business with real data.
 
-Numbers on this page are as of December 2026, app version 2.64.1.
+Numbers on this page are as of January 2027, app version 2.65.0.
 
 ## At a glance
 
@@ -13,9 +13,9 @@ Numbers on this page are as of December 2026, app version 2.64.1.
 | What | A web app that tracks government bids from first notice to final payment |
 | Who uses it | A small team: the people who find, price and submit bids, a sales rep who works leads, and admins |
 | Status | Live in production, in daily use |
-| Releases | 79 releases with user-facing notes, June to December 2026 |
-| Tests | 5,164 automated tests in 238 test files, plus 119 database security rule checks |
-| AI | A connector with 57 tools. Each teammate's own Claude can look things up, make changes and prepare documents, as that person |
+| Releases | 80 releases with user-facing notes, June 2026 to January 2027 |
+| Tests | 5,223 automated tests in 239 test files, plus 119 database security rule checks |
+| AI | A connector with 60 tools. Each teammate's own Claude can look things up, make changes and prepare documents, as that person |
 | Stack | React 19, TypeScript, Vite, Tailwind CSS, Express, Firebase (Auth, Firestore, Storage), Cloud Run |
 
 More detail on how the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -58,7 +58,7 @@ A bid moves along a set path: Available, In Progress, Quoted, Submitted, then Wo
 
 **Team**
 - Who is online and what they are working on, direct messages, and a team activity scoreboard.
-- A shared team checklist. Type @ and a name to tag a teammate: they get a ping in the team's Discord, a pop-up in the app, and a count on the menu button until somebody marks the task done.
+- A shared team checklist. Type @ and a name to tag a teammate: they get a ping in the team's Discord, a pop-up in the app, and a count on the menu button until somebody marks the task done. Their own Claude can read the list, add a task, tick one off, and remind them of what is open.
 - Per-person access to sections, an admin role, a command palette, dark mode, and a "What's New" note after every release.
 
 ## Hard problems, and how I solved them
@@ -67,7 +67,7 @@ A bid moves along a set path: Available, In Progress, Quoted, Submitted, then Wo
 
 **The problem.** The team wanted to ask an AI about bids and have it make updates for them. The data is real. An AI can misread a request, repeat itself, or be tricked by text hidden inside a document.
 
-**What I built.** An MCP server inside the app. MCP (Model Context Protocol) is the standard way AI assistants talk to other apps. Each teammate connects their own Claude once and signs in with their company Microsoft account. The connector has 57 tools: 20 look things up and 37 make changes.
+**What I built.** An MCP server inside the app. MCP (Model Context Protocol) is the standard way AI assistants talk to other apps. Each teammate connects their own Claude once and signs in with their company Microsoft account. The connector has 60 tools: 21 look things up and 39 make changes.
 
 How it stays safe:
 
@@ -77,7 +77,7 @@ How it stays safe:
 - **A yes is good for one thing.** Before it saves our own quote, an invoice or a payment, opens a file to suppliers, or combines or trashes a bid, the AI shows exactly what would happen. The answer carries a code for that very change. If anything it showed has changed by the time the person says yes, the code no longer works and it has to ask again.
 - **Any bid can be hidden from AI.** Turn on the "No AI" switch for a sensitive bid and the AI stops seeing it: the bid, its files, its quotes and any past performance record made from it. Opening it directly is refused at once. Searches and lists drop it within about a minute.
 - **Outside text is treated as data.** Solicitations, emails and vendor files can hold planted instructions. The connector labels that text as untrusted, shows each link in it only as the site's name, and never returns a file's storage address.
-- **It says what it cannot do.** When there is no tool for a request, the AI has to say so. A help tool then gives it the screen, the button and who may press it, from a list of 200 tasks that a test checks against the app's own code. It may not quietly save a note instead, which is what it once did.
+- **It says what it cannot do.** When there is no tool for a request, the AI has to say so. A help tool then gives it the screen, the button and who may press it, from a list of 201 tasks that a test checks against the app's own code. It may not quietly save a note instead, which is what it once did.
 - **Everything is on the record.** Each change is saved with the person's name and "via Claude". Every call is logged. For a change, the audit row is written in the same database transaction as the change itself. It holds ids, field names and a few numbers and flags, never the text.
 - **There are limits.** 60 requests a minute and 200 a day for each person, plus a daily budget for the whole connector. If the budget runs out, the AI pauses until the next day. The app itself keeps working.
 - **Sign-in runs out.** Every 30 days the person signs in again. AI access can be switched off for any one person. Only approved AI apps can connect.
@@ -166,7 +166,7 @@ How it stays safe:
 
 ### 8. Tests that match how the app can fail
 
-- 5,164 tests in 238 files.
+- 5,223 tests in 239 files.
 - Business rules live in pure modules with no screen code and no database: pricing, cash status, change orders, AI edits, the attention list, dates. That makes them cheap to test well.
 - The connector's database writes run against an in-memory stand-in, so each rule is tested without a real database.
 - Date code is tested under several time zones. The server runs in UTC and the team does not, and a due time has to stay right in the bid's own time zone, daylight saving included.
