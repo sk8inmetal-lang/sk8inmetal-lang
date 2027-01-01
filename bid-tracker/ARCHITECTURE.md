@@ -54,7 +54,7 @@ There are three ways in:
 
 ### 2. Server
 
-- One Express app in one container on Cloud Run, running on Node 20.
+- One Express app in one container on Cloud Run, running on Node 24.
 - It serves the built front end.
 - It runs the scheduled jobs (see part 5).
 - It does the work a browser should not do alone. One example is combining two duplicate bids in a single transaction.

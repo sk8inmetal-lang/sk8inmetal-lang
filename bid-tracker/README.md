@@ -4,7 +4,7 @@ A bid management web app for a small government contractor. I built it and I run
 
 **This is a case study. It holds no source code.** The code is private because it runs a real business with real data.
 
-Numbers on this page are as of January 2027, app version 2.65.0.
+Numbers on this page are as of January 2027, app version 2.66.0.
 
 ## At a glance
 
@@ -13,8 +13,8 @@ Numbers on this page are as of January 2027, app version 2.65.0.
 | What | A web app that tracks government bids from first notice to final payment |
 | Who uses it | A small team: the people who find, price and submit bids, a sales rep who works leads, and admins |
 | Status | Live in production, in daily use |
-| Releases | 80 releases with user-facing notes, June 2026 to January 2027 |
-| Tests | 5,223 automated tests in 239 test files, plus 119 database security rule checks |
+| Releases | 81 releases with user-facing notes, June 2026 to January 2027 |
+| Tests | 6,057 automated tests in 287 test files, plus 258 checks of the database and file security rules |
 | AI | A connector with 60 tools. Each teammate's own Claude can look things up, make changes and prepare documents, as that person |
 | Stack | React 19, TypeScript, Vite, Tailwind CSS, Express, Firebase (Auth, Firestore, Storage), Cloud Run |
 
@@ -160,17 +160,18 @@ How it stays safe:
 - Every change takes the same path: edit, deploy a preview that gets no traffic, check it, then promote. Rollback means moving traffic back to the last good revision.
 - Before each promote: a type check, the full test suite, and both builds.
 - Each release bumps the version and adds notes in plain language. Users see them in a "What's New" popup after they reload.
+- When something does not save or load, the app says so, and why when it knows. It does not show an empty list instead.
 - Open tabs heal themselves. When a new version ships and an old tab cannot load a screen, it reloads once on its own.
-- The database security rules have their own test suite. It runs in the Firebase emulator before any rules change.
+- The security rules for the database and the files have their own test suites. They run in the Firebase emulator before any rules change.
 - The latest AI connector releases went through three to eight rounds of review before they went live. The rounds use the real app in a real browser, with two people and an AI changing the same bid. Confirmed problems were fixed, with a test. A few very rare ones were written down for a later release.
 
 ### 8. Tests that match how the app can fail
 
-- 5,223 tests in 239 files.
+- 6,057 tests in 287 files.
 - Business rules live in pure modules with no screen code and no database: pricing, cash status, change orders, AI edits, the attention list, dates. That makes them cheap to test well.
 - The connector's database writes run against an in-memory stand-in, so each rule is tested without a real database.
 - Date code is tested under several time zones. The server runs in UTC and the team does not, and a due time has to stay right in the bid's own time zone, daylight saving included.
-- 119 security rule checks confirm that outsiders are denied, team members are allowed, and tampering is blocked.
+- 258 security rule checks confirm that outsiders are denied, team members are allowed, and tampering is blocked.
 
 ## How it was built
 
